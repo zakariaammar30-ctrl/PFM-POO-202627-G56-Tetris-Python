@@ -1,0 +1,106 @@
+@startuml
+!theme plain
+skinparam maxMessageSize 150
+skinparam NoteBackgroundColor #FEFECE
+skinparam NoteBorderColor #E0E000
+
+title Diagramme de Séquence - Déroulement d'une Partie
+
+actor "Joueur" as Player
+participant "Game" as Game
+participant "Board" as Board
+participant "Piece" as Piece
+participant "PieceBag" as PieceBag
+participant "ScoreManager" as Score
+participant "Effects" as Effects
+participant "Renderer" as Renderer
+
+Player -> Game : run()
+activate Game
+
+Game -> Game : __init__()
+Game -> Game : reset()
+Game -> Board : __init__()
+Game -> ScoreManager : __init__()
+Game -> PieceBag : __init__()
+Game -> PieceBag : draw()
+activate PieceBag
+PieceBag -> PieceBag : génère pièce aléatoire (7-bag)
+PieceBag --> Game : Piece
+deactivate PieceBag
+Game -> Effects : __init__()
+Game -> Renderer : __init__()
+
+loop Boucle principale du jeu
+    Player -> Game : handle_events()
+    activate Game
+    alt Touche de mouvement
+        Game -> Board : is_valid(piece, dx, dy)
+        Board --> Game : True/False
+        Game -> Piece : move(dx, dy)
+    elseif Touche de rotation
+        Game -> Piece : rotated_blocks()
+        Piece --> Game : blocs_rotatés
+        Game -> Board : is_valid(piece, dx, dy, blocs_rotatés)
+        Board --> Game : True/False
+        Game -> Piece : rotate()
+    elseif Touche de chute douce
+        Game -> Board : is_valid(piece, 0, 1)
+        Board --> Game : True/False
+        Game -> Piece : move(0, 1)
+        Game -> Score : add_soft_drop()
+    elseif Touche de chute instantanée
+        loop Tant que valide
+            Game -> Board : is_valid(piece, 0, 1)
+            Board --> Game : True
+            Game -> Piece : move(0, 1)
+        end
+        Game -> Effects : hard_drop(cells, distance, color)
+        Game -> Score : add_hard_drop(distance)
+        Game -> Game : lock_and_continue(hard=True)
+    elseif Touche de conservation
+        Game -> PieceBag : draw()
+        Game -> Game : hold()
+    end
+    deactivate Game
+
+    Game -> Game : update(delta_ms)
+    activate Game
+    Game -> Renderer : update(dt)
+    Game -> Effects : update(dt)
+    
+    alt Pièce doit tomber
+        Game -> Board : is_valid(piece, 0, 1)
+        Board --> Game : False
+        Game -> Game : lock_and_continue(hard=False)
+        activate Game
+        Game -> Board : lock_piece(piece)
+        Board --> Game : True/False
+        Game -> Board : clear_lines()
+        Board --> Game : nombre_lignes
+        Game -> Score : add_lines(nombre_lignes)
+        Game -> Effects : line_clear(lignes_supprimées, count)
+        Game -> Game : spawn_next_piece()
+        Game -> PieceBag : draw()
+        Game -> Board : is_valid(nouvelle_pièce)
+        Board --> Game : False
+        Game -> Game : end_game()
+        deactivate Game
+    end
+    deactivate Game
+
+    Game -> Renderer : draw(game)
+    activate Renderer
+    Renderer -> Renderer : _draw_background()
+    Renderer -> Renderer : _draw_board()
+    Renderer -> Renderer : _draw_piece()
+    Renderer -> Renderer : _draw_ghost()
+    Renderer -> Renderer : _draw_panels()
+    Renderer -> Renderer : _draw_effects()
+    deactivate Renderer
+end
+
+Player -> Game : quit()
+deactivate Game
+
+@enduml

@@ -1,0 +1,190 @@
+@startuml
+!theme plain
+skinparam classAttributeIconSize 0
+
+title Diagramme de Classes - TETRIS NEON
+
+' Classe de base abstraite
+abstract class GameComponent {
+    + {abstract} update(dt: float)
+    + {abstract} reset()
+    + get_info(): dict
+}
+
+' Classe principale du jeu
+class Game {
+    - _screen: Surface
+    - _clock: Clock
+    - _sounds: SoundManager
+    - _effects: Effects
+    - _renderer: Renderer
+    - _board: Board
+    - _score_manager: ScoreManager
+    - _bag: PieceBag
+    - _current_piece: Piece
+    - _queue: list[Piece]
+    - _hold_piece: Piece
+    - _paused: bool
+    - _game_over: bool
+    + run()
+    + handle_events(): bool
+    + update(delta_ms: int)
+    + reset()
+    + move_piece(dx: int, dy: int): bool
+    + rotate_piece()
+    + hold()
+    + hard_drop()
+    + spawn_next_piece()
+    + lock_and_continue(hard: bool)
+    + end_game()
+    + change_difficulty(step: int)
+    + target_interval(): float
+    + fall_interval(): float
+    + update_speed(dt: float)
+    + speed_multiplier(): float
+    + speed_gauge(): float
+}
+
+' Classe de gestion des effets visuels
+class Effects {
+    - _cell: int
+    - _particles: list
+    - _drop_trails: list
+    - _flashes: list
+    - _banners: list
+    - _shake: float
+    + LINE_NAMES: dict
+    + __init__(cell_size: int)
+    + update(dt: float)
+    + reset()
+    + hard_drop(cells: list, distance: int, color: tuple)
+    + line_clear(cleared_rows: list, count: int)
+    + add_banner(text: str, color: tuple, duration: float)
+    + shake_offset(): tuple
+    + get_info(): dict
+}
+
+' Classe de rendu graphique
+class Renderer {
+    - _screen: Surface
+    - _effects: Effects
+    - _icons: Icons
+    - _time: float
+    - _fonts: dict
+    - _blocks: dict
+    - _ghosts: dict
+    - _trails: dict
+    - _panels: dict
+    - _background: Surface
+    - _empty_board: Surface
+    - _fx: Surface
+    - _streaks: list
+    + __init__(screen: Surface, effects: Effects)
+    + update(dt: float)
+    + draw(game: Game)
+    + _build_background(): Surface
+    + _build_empty_board(): Surface
+    + _new_streak(full: bool): dict
+    + _draw_streaks()
+    + block(color: tuple, size: int): Surface
+    + ghost(color: tuple, size: int): Surface
+    + trail(color: tuple, width: int, height: int, alpha: int, segment: int): Surface
+    + panel(width: int, height: int): Surface
+    + font(name: str, size: int): Font
+    + get_info(): dict
+    + reset()
+}
+
+' Classe de gestion du plateau
+class Board {
+    - _width: int
+    - _height: int
+    - _grid: list[list]
+    - _last_cleared: list
+    + __init__()
+    + is_valid(piece: Piece, dx: int, dy: int, blocks: list): bool
+    + lock_piece(piece: Piece): bool
+    + clear_lines(): int
+    + get_info(): dict
+}
+
+' Classe représentant une pièce
+class Piece {
+    - _shape: str
+    - _blocks: list[tuple]
+    - _color: tuple
+    - _x: int
+    - _y: int
+    + __init__(shape: str)
+    + cells(x_offset: int, y_offset: int, blocks: list): list[tuple]
+    + move(dx: int, dy: int)
+    + rotated_blocks(): list[tuple]
+    + rotate()
+}
+
+' Classe de génération des pièces (7-bag)
+class PieceBag {
+    - _bag: list[str]
+    + __init__()
+    + draw(): Piece
+}
+
+' Classe de gestion des scores
+class ScoreManager {
+    - _score: int
+    - _lines: int
+    - _level: int
+    - _combo: int
+    - _best: int
+    - _lines_per_level: int
+    - _multiplier: float
+    + LINE_POINTS: dict
+    + __init__(best: int, lines_per_level: int, multiplier: float)
+    + add_lines(count: int)
+    + add_soft_drop(cells: int)
+    + add_hard_drop(cells: int)
+    + level_progress: float
+    + is_record(): bool
+    + load_all(): dict
+    + save_all(bests: dict)
+}
+
+' Classe de gestion des sons
+class SoundManager {
+    - _sounds: dict
+    - _muted: bool
+    - _enabled: bool
+    + __init__()
+    + play(name: str)
+    + toggle(): bool
+}
+
+' Classe de génération d'icônes
+class Icons {
+    - _cache: dict
+    + __init__()
+    + get(name: str, size: int, color: tuple): Surface
+    + _build(name: str, size: int, color: tuple): Surface
+}
+
+' Relations d'héritage
+GameComponent <|-- Effects
+GameComponent <|-- Renderer
+
+' Relations de composition/agrégation
+Game *-- Board
+Game *-- ScoreManager
+Game *-- PieceBag
+Game *-- Piece
+Game *-- Effects
+Game *-- Renderer
+Game *-- SoundManager
+
+Renderer *-- Effects
+Renderer *-- Icons
+
+PieceBag o-- Piece
+
+Board o-- Piece
+
+@enduml

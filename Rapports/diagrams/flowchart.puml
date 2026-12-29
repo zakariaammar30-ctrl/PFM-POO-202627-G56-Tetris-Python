@@ -1,0 +1,98 @@
+@startuml
+!theme plain
+skinparam activityBackgroundColor #FEFECE
+skinparam activityBorderColor #E0E000
+
+title Organigramme de Fonctionnement Général - TETRIS NEON
+
+start
+
+:Démarrage du programme;
+
+:main.py lance Game();
+
+:Initialisation Pygame;
+:Création fenêtre (880x740);
+:Initialisation SoundManager;
+:Initialisation Effects;
+:Initialisation Renderer;
+:Chargement meilleurs scores;
+
+:Affichage menu principal;
+
+repeat
+    :Gestion des événements;
+    
+    if (Jeu non démarré?) then (oui)
+        if (Touche Gauche/Droite?) then (oui)
+            :Changer difficulté;
+        elseif (Touche Entrée/Espace?) then (oui)
+            :Démarrer partie;
+            :Réinitialiser Game;
+            :Créer Board;
+            :Créer ScoreManager;
+            :Créer PieceBag;
+            :Générer première pièce;
+            :Jouer son de démarrage;
+        endif
+    else (non)
+        if (Touche Échap?) then (oui)
+            :Quitter le jeu;
+            stop;
+        elseif (Touche M?) then (oui)
+            :Activer/Désactiver son;
+        elseif (Touche P?) then (oui)
+            :Basculer pause;
+        elseif (Touche R?) then (oui)
+            :Réinitialiser partie;
+        elseif (Touche Entrée et Game Over?) then (oui)
+            :Retour menu principal;
+        else (non)
+            :Contrôles de jeu;
+        endif
+    endif
+    
+    if (Jeu en cours et non en pause?) then (oui)
+        :Mise à jour logique (update);
+        
+        :Mise à jour Effects;
+        :Mise à jour Renderer;
+        
+        :Gestion chute automatique;
+        
+        if (Pièce bloquée?) then (oui)
+            :Verrouiller pièce dans Board;
+            :Détecter lignes complètes;
+            
+            if (Lignes supprimées > 0?) then (oui)
+                :Calculer points;
+                :Ajouter combo;
+                :Mettre à jour niveau;
+                :Déclencher effets;
+                :Jouer son correspondant;
+            else (non)
+                :Jouer son d'atterrissage;
+            endif
+            
+            :Générer nouvelle pièce;
+            
+            if (Nouvelle pièce invalide?) then (oui)
+                :Game Over;
+                :Sauvegarder record si nouveau;
+            endif
+        endif
+    endif
+    
+    :Rendu graphique (draw);
+    
+    :Affichage à l'écran;
+    :Contrôle FPS (60);
+    
+repeat while (Fenêtre ouverte) is (oui)
+
+:Nettoyage Pygame;
+:Quitter;
+
+stop
+
+@enduml

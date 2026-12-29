@@ -1,0 +1,92 @@
+@startuml
+!theme plain
+skinparam activityBackgroundColor #FEFECE
+skinparam activityBorderColor #E0E000
+
+title Diagramme d'Activité - Mécanique de Jeu
+
+start
+
+:Initialisation du jeu;
+
+:Afficher menu principal;
+
+if (Joueur sélectionne difficulté?) then (oui)
+    :Changer index de difficulté;
+    :Réinitialiser le jeu;
+else (non)
+    if (Joueur appuie sur Entrée?) then (oui)
+        :Démarrer la partie;
+        :initialiser plateau, score, pièces;
+    else (non)
+        :Quitter le jeu;
+        stop;
+    endif
+endif
+
+partition "Boucle de Jeu"
+    repeat
+        :Traiter événements clavier;
+        
+        fork
+            :Déplacement gauche/droite;
+            :Rotation de la pièce;
+            :Chute douce (bas);
+            :Chute instantanée (espace);
+            :Conservation de pièce (C/Shift);
+        fork again
+            :Vérifier collisions;
+            :Mettre à jour position;
+        end fork
+        
+        :Mettre à jour timer de chute;
+        
+        if (Timer écoulé?) then (oui)
+            :Tenter descente automatique;
+            
+            if (Collision?) then (oui)
+                :Verrouiller pièce dans la grille;
+                :Détecter lignes complètes;
+                
+                if (Lignes complètes?) then (oui)
+                    :Supprimer lignes;
+                    :Calculer score;
+                    :Déclencher effets visuels;
+                    :Jouer son de ligne;
+                    :Augmenter niveau si nécessaire;
+                else (non)
+                    :Jouer son d'atterrissage;
+                endif
+                
+                :Générer nouvelle pièce;
+                :Vérifier Game Over;
+                
+                if (Game Over?) then (oui)
+                    :Sauvegarder meilleur score;
+                    :Afficher écran Game Over;
+                    stop;
+                endif
+            else (non)
+                :Continuer descente;
+            endif
+        endif
+        
+        :Mettre à jour effets visuels;
+        :Mettre à jour rendu graphique;
+        :Afficher frame;
+        
+        if (Touche P pressée?) then (oui)
+            :Mettre en pause;
+            :Attendre reprise;
+        endif
+        
+        if (Touche R pressée?) then (oui)
+            :Réinitialiser la partie;
+        endif
+        
+    repeat while (Jeu en cours) is (oui)
+end partition
+
+stop
+
+@enduml

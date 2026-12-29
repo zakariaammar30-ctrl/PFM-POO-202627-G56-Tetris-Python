@@ -1,0 +1,65 @@
+@startuml
+!theme plain
+skinparam actorStyle awesome
+
+left to right direction
+title Diagramme de Cas d'Utilisation - TETRIS NEON
+
+actor "Joueur" as Player
+
+package "TETRIS NEON" {
+    usecase "Lancer le jeu" as UC1
+    usecase "Sélectionner la difficulté" as UC2
+    usecase "Démarrer une partie" as UC3
+    usecase "Déplacer une pièce" as UC4
+    usecase "Faire tourner une pièce" as UC5
+    usecase "Faire une chute douce" as UC6
+    usecase "Faire une chute instantanée" as UC7
+    usecase "Conserver une pièce" as UC8
+    usecase "Mettre en pause" as UC9
+    usecase "Reprendre la partie" as UC10
+    usecase "Redémarrer la partie" as UC11
+    usecase "Changer de difficulté" as UC12
+    usecase "Activer/Désactiver le son" as UC13
+    usecase "Voir le score" as UC14
+    usecase "Voir les meilleures pièces" as UC15
+    usecase "Voir la pièce conservée" as UC16
+    usecase "Voir le niveau" as UC17
+    usecase "Voir les meilleurs scores" as UC18
+    usecase "Quitter le jeu" as UC19
+}
+
+Player --> UC1
+Player --> UC2
+Player --> UC3
+Player --> UC4
+Player --> UC5
+Player --> UC6
+Player --> UC7
+Player --> UC8
+Player --> UC9
+Player --> UC10
+Player --> UC11
+Player --> UC12
+Player --> UC13
+Player --> UC14
+Player --> UC15
+Player --> UC16
+Player --> UC17
+Player --> UC18
+Player --> UC19
+
+UC3 .> UC4 : inclut
+UC3 .> UC5 : inclut
+UC3 .> UC6 : inclut
+UC3 .> UC7 : inclut
+UC3 .> UC8 : inclut
+UC3 .> UC14 : inclut
+UC3 .> UC15 : inclut
+UC3 .> UC16 : inclut
+UC3 .> UC17 : inclut
+
+UC9 .> UC10 : étend
+UC3 .> UC11 : étend
+
+@enduml
